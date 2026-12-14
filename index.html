@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>粉色圣诞树</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #fff0f5 0%, #ffe4ec 55%, #ffd9e6 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 30px;
+            font-family: "楷体", "KaiTi", serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ===================== 圣诞树 ===================== */
+        .christmas-tree {
+            position: relative;
+            width: min(400px, 88vw);
+            aspect-ratio: 600 / 820;
+            margin-bottom: 6px;
+            filter: drop-shadow(0 18px 34px rgba(214, 108, 156, 0.32));
+        }
+
+        #tree-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            overflow: visible;
+        }
+
+        /* 光晕呼吸 */
+        .aura {
+            animation: auraPulse 5.5s ease-in-out infinite;
+        }
+        @keyframes auraPulse {
+            0%, 100% { opacity: 0.72; }
+            50%      { opacity: 1; }
+        }
+
+        /* 枝叶逐层生长 */
+        .tree-layer {
+            transform-box: fill-box;
+            transform-origin: 50% 100%;
+            opacity: 0;
+            animation: layerGrow 0.52s cubic-bezier(0.34, 1.42, 0.64, 1) forwards;
+        }
+        @keyframes layerGrow {
+            from { opacity: 0; transform: scaleY(0.06); }
+            to   { opacity: 1; transform: scaleY(1); }
+        }
+
+        /* 树干生长 */
+        .trunk-shape {
+            transform-box: fill-box;
+            transform-origin: 50% 100%;
+            opacity: 0;
+            animation: layerGrow 0.6s cubic-bezier(0.34, 1.3, 0.64, 1) 0.1s forwards;
+        }
+
+        /* 灯串组淡入 */
+        #tree-lights-g {
+            opacity: 0;
+            animation: fadeIn 1s ease 1.5s forwards;
+        }
+
+        /* 单颗灯闪烁 */
+        .light {
+            animation: twinkle 2.6s ease-in-out infinite;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.34; }
+            45%      { opacity: 1; }
+        }
+
+        /* 星星弹入 */
+        .star-pop {
+            transform-box: fill-box;
+            transform-origin: 50% 50%;
+            opacity: 0;
+            animation: starPop 0.95s cubic-bezier(0.34, 1.56, 0.64, 1) 1.8s forwards,
+                       starPulse 3.2s ease-in-out 2.9s infinite;
+        }
+        @keyframes starPop {
+            0%   { opacity: 0; transform: scale(0) rotate(-140deg); }
+            62%  { opacity: 1; transform: scale(1.22) rotate(12deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        @keyframes starPulse {
+            0%, 100% { transform: scale(1); }
+            50%      { transform: scale(1.09); }
+        }
+
+        /* 星星光芒缓慢旋转 */
+        .star-rays {
+            transform-origin: 300px 138px;
+            animation: spin 18s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 飘雪 */
+        .snow {
+            animation: snowfall linear infinite;
+        }
+        @keyframes snowfall {
+            0%   { transform: translateY(-40px); opacity: 0; }
+            12%  { opacity: 0.85; }
+            88%  { opacity: 0.85; }
+            100% { transform: translateY(880px); opacity: 0; }
+        }
+
+        /* ===================== 照片相框（已放大） ===================== */
+        .photo-frame {
+            position: absolute;
+            top: 140px;
+            width: 200px;
+            height: 265px;
+            border: 8px solid #fff;
+            border-radius: 14px;
+            box-shadow: 0 10px 28px rgba(200, 90, 140, 0.26);
+            overflow: hidden;
+            opacity: 0;
+            z-index: 10;
+            transform-origin: center bottom;
+        }
+        .photo-frame.left {
+            left: 4%;
+            animation: slideInLeft 1s ease 2.6s forwards, sway 3.4s ease-in-out infinite 3.6s;
+        }
+        .photo-frame.right {
+            right: 4%;
+            animation: slideInRight 1s ease 2.6s forwards, sway 3.4s ease-in-out infinite 3.8s;
+        }
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            background: #f8f8f8;
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-220px) rotate(-14deg); }
+            to   { opacity: 1; transform: translateX(0) rotate(0deg); }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(220px) rotate(14deg); }
+            to   { opacity: 1; transform: translateX(0) rotate(0deg); }
+        }
+        @keyframes sway {
+            0%, 100% { transform: rotate(-2deg); }
+            50%      { transform: rotate(2deg); }
+        }
+
+        /* ===================== 信件 ===================== */
+        .letter-container {
+            width: 80%;
+            max-width: 500px;
+            min-height: 120px;
+            background: rgba(255, 255, 255, 0.88);
+            border-radius: 12px;
+            padding: 20px 25px;
+            box-shadow: 0 6px 22px rgba(200, 100, 150, 0.16);
+            margin-top: 8px;
+            margin-bottom: 40px;
+            line-height: 1.8;
+            color: #5a3d5c;
+            font-size: 16px;
+            position: relative;
+            opacity: 0;
+            animation: fadeIn 0.6s ease 4s forwards;
+        }
+        .letter-content { white-space: pre-wrap; }
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 18px;
+            background: #5a3d5c;
+            margin-left: 2px;
+            animation: blink 0.8s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* ===================== 重播按钮 ===================== */
+        .replay-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 60;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #ffa8d2 0%, #ff6fb0 100%);
+            color: #fff;
+            font-family: inherit;
+            font-size: 15px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(255, 111, 176, 0.42);
+            transition: transform .22s ease, box-shadow .22s ease;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .replay-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 10px 26px rgba(255, 111, 176, 0.55);
+        }
+        .replay-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ===================== 重播时的动画重置 ===================== */
+        body.replay-reset *,
+        body.replay-reset *::before,
+        body.replay-reset *::after {
+            animation: none !important;
+            transition: none !important;
+        }
+
+        /* ===================== 移动端 ===================== */
+        @media (max-width: 768px) {
+            .christmas-tree { width: 84vw; }
+            .photo-frame {
+                width: 116px;
+                height: 156px;
+                top: 118px;
+                border-width: 6px;
+                border-radius: 11px;
+            }
+            .photo-frame.left  { left: 0.5%; }
+            .photo-frame.right { right: 0.5%; }
+            .letter-container {
+                width: 90%;
+                font-size: 14px;
+                padding: 16px;
+            }
+            .replay-btn {
+                top: 12px;
+                right: 12px;
+                padding: 8px 15px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 圣诞树 ==================== -->
+    <div class="christmas-tree">
+        <svg id="tree-svg" viewBox="0 0 600 820" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <defs id="tree-defs">
+                <radialGradient id="auraGrad" cx="50%" cy="62%" r="52%">
+                    <stop offset="0%"   stop-color="#ffcfe4" stop-opacity="0.85"/>
+                    <stop offset="55%"  stop-color="#ffb9d8" stop-opacity="0.28"/>
+                    <stop offset="100%" stop-color="#ffb9d8" stop-opacity="0"/>
+                </radialGradient>
+
+                <radialGradient id="glowGold" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%"   stop-color="#fffbe6" stop-opacity="1"/>
+                    <stop offset="34%"  stop-color="#ffd76e" stop-opacity="0.72"/>
+                    <stop offset="100%" stop-color="#ffc94a" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="glowWhite" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%"   stop-color="#ffffff" stop-opacity="1"/>
+                    <stop offset="34%"  stop-color="#ffeaf5" stop-opacity="0.6"/>
+                    <stop offset="100%" stop-color="#ffd7ec" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="glowPink" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%"   stop-color="#fff0f8" stop-opacity="1"/>
+                    <stop offset="34%"  stop-color="#ff9ecb" stop-opacity="0.68"/>
+                    <stop offset="100%" stop-color="#ff6fb0" stop-opacity="0"/>
+                </radialGradient>
+
+                <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%"   stop-color="#3a2213"/>
+                    <stop offset="26%"  stop-color="#8b5a34"/>
+                    <stop offset="50%"  stop-color="#b07a44"/>
+                    <stop offset="76%"  stop-color="#6d4526"/>
+                    <stop offset="100%" stop-color="#331d0e"/>
+                </linearGradient>
+
+                <radialGradient id="starGrad" cx="50%" cy="42%" r="58%">
+                    <stop offset="0%"   stop-color="#fffef5"/>
+                    <stop offset="46%"  stop-color="#ffe98a"/>
+                    <stop offset="100%" stop-color="#ffbe2e"/>
+                </radialGradient>
+                <filter id="starGlow" x="-140%" y="-140%" width="380%" height="380%">
+                    <feGaussianBlur stdDeviation="9" result="b"/>
+                    <feMerge>
+                        <feMergeNode in="b"/>
+                        <feMergeNode in="b"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+
+                <radialGradient id="groundGrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%"   stop-color="#c95f92" stop-opacity="0.30"/>
+                    <stop offset="100%" stop-color="#c95f92" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+
+            <ellipse class="aura" cx="300" cy="640" rx="275" ry="205" fill="url(#auraGrad)"/>
+            <ellipse cx="300" cy="792" rx="215" ry="26" fill="url(#groundGrad)"/>
+
+            <g id="tree-trunk-g"></g>
+            <g id="tree-body-g"></g>
+            <g id="tree-lights-g"></g>
+            <g id="tree-star-g"></g>
+            <g id="tree-snow-g"></g>
+        </svg>
+    </div>
+
+    <!-- ==================== 左侧照片框 ==================== -->
+    <div class="photo-frame left">
+        <!-- 替换下方 src 为你的左侧照片地址 -->
+        <img src="./2.jpg" alt="左侧人物照片">
+    </div>
+
+    <!-- ==================== 右侧照片框 ==================== -->
+    <div class="photo-frame right">
+        <!-- 替换下方 src 为你的右侧照片地址 -->
+        <img src="./1.jpg" alt="右侧人物照片">
+    </div>
+
+    <!-- ==================== 信件区域 ==================== -->
+    <div class="letter-container">
+        <span class="letter-content"></span><span class="cursor"></span>
+    </div>
+
+    <!-- ==================== 重播按钮 ==================== -->
+    <button class="replay-btn" id="replayBtn" title="重播动画">⟳ 重播</button>
+
+    <script>
+    /* =========================================================
+       一、圣诞树程序化生成
+       ========================================================= */
+    (function buildTree() {
+        const NS  = 'http://www.w3.org/2000/svg';
+        const CX  = 300;
+        const Y_BOTTOM = 772;
+        const Y_TOP    = 170;
+        const R_BASE   = 242;
+        const LAYERS   = 16;
+
+        const defs     = document.getElementById('tree-defs');
+        const bodyG    = document.getElementById('tree-body-g');
+        const trunkG   = document.getElementById('tree-trunk-g');
+        const lightsG  = document.getElementById('tree-lights-g');
+        const starG    = document.getElementById('tree-star-g');
+        const snowG    = document.getElementById('tree-snow-g');
+
+        let seed = 20241225;
+        function rnd() {
+            seed = (seed * 16807) % 2147483647;
+            return seed / 2147483647;
+        }
+
+        function E(tag, attrs, parent) {
+            const el = document.createElementNS(NS, tag);
+            if (attrs) for (const k in attrs) el.setAttribute(k, attrs[k]);
+            if (parent) parent.appendChild(el);
+            return el;
+        }
+        function mix(a, b, t) {
+            return [
+                Math.round(a[0] + (b[0] - a[0]) * t),
+                Math.round(a[1] + (b[1] - a[1]) * t),
+                Math.round(a[2] + (b[2] - a[2]) * t)
+            ];
+        }
+        function css(c) { return `rgb(${c[0]},${c[1]},${c[2]})`; }
+
+        function starPath(cx, cy, R, r) {
+            let d = '';
+            for (let i = 0; i < 10; i++) {
+                const a   = -Math.PI / 2 + (i * Math.PI) / 5;
+                const rad = (i % 2 === 0) ? R : r;
+                const x   = cx + Math.cos(a) * rad;
+                const y   = cy + Math.sin(a) * rad;
+                d += `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`;
+            }
+            return d + 'Z';
+        }
+
+        /* ---------- 树干 ---------- */
+        const trunkPath = `
+            M ${CX - 21} 690
+            C ${CX - 24} 730, ${CX - 27} 766, ${CX - 34} 806
+            L ${CX + 34} 806
+            C ${CX + 27} 766, ${CX + 24} 730, ${CX + 21} 690
+            Z`;
+        E('path', {
+            d: trunkPath,
+            fill: 'url(#trunkGrad)',
+            class: 'trunk-shape'
+        }, trunkG);
+
+        for (let i = 0; i < 7; i++) {
+            const x = CX - 24 + rnd() * 48;
+            const y0 = 700 + rnd() * 20;
+            const y1 = 780 + rnd() * 24;
+            E('path', {
+                d: `M ${x.toFixed(1)} ${y0.toFixed(1)} Q ${(x + (rnd() - 0.5) * 8).toFixed(1)} ${((y0 + y1) / 2).toFixed(1)}, ${(x + (rnd() - 0.5) * 10).toFixed(1)} ${y1.toFixed(1)}`,
+                stroke: 'rgba(50,28,14,0.35)',
+                'stroke-width': 1.6,
+                fill: 'none',
+                'stroke-linecap': 'round'
+            }, trunkG);
+        }
+
+        /* ---------- 树冠 ---------- */
+        const COLOR_BOT = [152, 56, 104];
+        const COLOR_TOP = [255, 220, 238];
+
+        for (let i = 0; i < LAYERS; i++) {
+            const t = i / (LAYERS - 1);
+            const y = Y_BOTTOM + (Y_TOP - Y_BOTTOM) * t;
+            const r = R_BASE * Math.pow(1 - t, 0.88) + 5;
+            const h = 58 + 34 * (1 - t);
+
+            const base  = mix(COLOR_BOT, COLOR_TOP, Math.pow(t, 0.82));
+            const dark  = [
+                Math.round(base[0] * 0.58),
+                Math.round(base[1] * 0.54),
+                Math.round(base[2] * 0.66)
+            ];
+            const light = [
+                Math.min(255, base[0] + 42),
+                Math.min(255, base[1] + 46),
+                Math.min(255, base[2] + 40)
+            ];
+
+            const gid = `layerGrad${i}`;
+            const g = E('linearGradient', {
+                id: gid, x1: '0', y1: '0', x2: '1', y2: '0.38'
+            }, defs);
+            E('stop', { offset: '0%',   'stop-color': css(dark)  }, g);
+            E('stop', { offset: '26%',  'stop-color': css(light) }, g);
+            E('stop', { offset: '56%',  'stop-color': css(base)  }, g);
+            E('stop', { offset: '100%', 'stop-color': css(dark)  }, g);
+
+            const N = Math.max(6, Math.round(r / 8));
+            let d = `M ${(CX - r).toFixed(1)} ${y.toFixed(1)}`;
+
+            for (let j = 0; j < N; j++) {
+                const f1 = (j + 0.5) / N;
+                const f2 = (j + 1) / N;
+                const x1 = CX - r + 2 * r * f1;
+                const x2 = CX - r + 2 * r * f2;
+
+                const edge = Math.abs(f1 - 0.5) * 2;
+                const drop = 11 + rnd() * 13 + edge * edge * 15;
+
+                d += ` L ${x1.toFixed(1)} ${(y + drop).toFixed(1)}`;
+                d += ` L ${x2.toFixed(1)} ${(y + 1.5 + rnd() * 3.5).toFixed(1)}`;
+            }
+            d += ` L ${CX} ${(y - h).toFixed(1)} Z`;
+
+            const p = E('path', {
+                d: d,
+                fill: `url(#${gid})`,
+                class: 'tree-layer'
+            }, bodyG);
+
+            p.style.animationDelay = (0.25 + i * 0.06).toFixed(2) + 's';
+        }
+
+        /* ---------- 灯串 ---------- */
+        const LIGHT_STYLES = [
+            { glow: 'glowGold',  core: '#fff8d8' },
+            { glow: 'glowWhite', core: '#ffffff' },
+            { glow: 'glowPink',  core: '#ffd4ea' }
+        ];
+
+        const NUM_LIGHTS = 86;
+        const TURNS      = 4.4;
+
+        for (let i = 0; i < NUM_LIGHTS; i++) {
+            const t  = i / (NUM_LIGHTS - 1);
+            const yy = Y_BOTTOM - 28 - t * (Y_BOTTOM - Y_TOP - 78);
+
+            const tt = (Y_BOTTOM - yy) / (Y_BOTTOM - Y_TOP);
+            const rr = R_BASE * Math.pow(1 - tt, 0.88) * 0.88;
+
+            const ang = t * Math.PI * 2 * TURNS;
+            const x   = CX + Math.sin(ang) * rr;
+            const y   = yy + Math.cos(ang) * 5;
+
+            const st = LIGHT_STYLES[i % LIGHT_STYLES.length];
+            const g  = E('g', { class: 'light' }, lightsG);
+
+            E('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 8.5, fill: `url(#${st.glow})` }, g);
+            E('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 2.2, fill: st.core }, g);
+
+            g.style.animationDelay = (rnd() * 2.6).toFixed(2) + 's';
+            g.style.animationDuration = (2.1 + rnd() * 1.6).toFixed(2) + 's';
+        }
+
+        /* ---------- 树顶星 ---------- */
+        const STAR_X = 300;
+        const STAR_Y = 138;
+
+        const rays = E('g', { class: 'star-rays' }, starG);
+        for (let i = 0; i < 16; i++) {
+            const a   = (i * Math.PI) / 8;
+            const len = (i % 2 === 0) ? 66 : 40;
+            E('line', {
+                x1: (STAR_X + Math.cos(a) * 24).toFixed(1),
+                y1: (STAR_Y + Math.sin(a) * 24).toFixed(1),
+                x2: (STAR_X + Math.cos(a) * len).toFixed(1),
+                y2: (STAR_Y + Math.sin(a) * len).toFixed(1),
+                stroke: '#ffe89a',
+                'stroke-width': (i % 2 === 0) ? 2.6 : 1.5,
+                'stroke-linecap': 'round',
+                opacity: (i % 2 === 0) ? 0.85 : 0.5
+            }, rays);
+        }
+
+        E('path', {
+            d: starPath(STAR_X, STAR_Y, 34, 14),
+            fill: 'url(#starGrad)',
+            filter: 'url(#starGlow)',
+            class: 'star-pop'
+        }, starG);
+
+        E('circle', {
+            cx: STAR_X, cy: STAR_Y, r: 7,
+            fill: '#fffdf2',
+            opacity: 0.9,
+            class: 'star-pop'
+        }, starG);
+
+        /* ---------- 飘雪 ---------- */
+        for (let i = 0; i < 46; i++) {
+            const x = rnd() * 600;
+            const r = 1 + rnd() * 2.4;
+            const c = E('circle', {
+                cx: x.toFixed(1),
+                cy: 0,
+                r: r.toFixed(2),
+                fill: '#ffffff',
+                opacity: 0.75
+            }, snowG);
+            c.classList.add('snow');
+            c.style.animationDelay    = (-rnd() * 9).toFixed(2) + 's';
+            c.style.animationDuration = (7 + rnd() * 9).toFixed(2) + 's';
+        }
+    })();
+
+
+    /* =========================================================
+       二、信件打字机
+       ========================================================= */
+    // ========== 信件内容在此修改 ==========
+    const letterText = `亲爱的X：
+
+展信佳。
+圣诞的柔光落满枝头，愿这份粉色的温柔，能抵达你心底。
+岁岁年年，平安喜乐。
+接下来才是我亲自打的内容了
+说实话这是我第一次给别人这么正式写一封表心意的信，很高兴能够和王滢滢认识这么久了，6月23号到现在，半年了，我也是特别特别想到你的身边去，和你待在一起，十分期待见到你，我们一定会见到的!
+我也知道我的文笔不太好，我只能用粗糙的话语表达自己真实的感受，首先我很抱歉和你有过好几次争吵，我也发现彼此都有一些还未兼容的性格问题，但是我觉得世界上完美相符的恋人很少，更多是要像你我这样互相磨合成我们相处融洽的模式，我是很认真的和你相处，我希望我们今后也能好好的处下去，没有人说分手没有人说令人扎心的话，我们都还年轻都不是什么圣人，都会有问题和毛病，但是只要我们坚持，我们一定能长长久久，相守终生的[愉快][机智]
+希望你今后能够运气更好一些，遇到的烦心人和烦心事再少一些，无论发生什么，我们都会一起面对的[胜利]
+爱你的 马俊帅
+2026年圣诞`;
+
+    const letterContent = document.querySelector('.letter-content');
+    let index = 0;
+    let typingTimer = null;
+
+    function typeWriter() {
+        if (index < letterText.length) {
+            letterContent.textContent += letterText.charAt(index);
+            index++;
+            typingTimer = setTimeout(typeWriter, 80); // 打字速度，数值越小越快
+        }
+    }
+
+    function startTyping() {
+        clearTimeout(typingTimer);
+        index = 0;
+        letterContent.textContent = '';
+        typingTimer = setTimeout(typeWriter, 4300); // 等树和照片都就位后开始
+    }
+
+    startTyping();
+
+
+    /* =========================================================
+       三、重播
+       ========================================================= */
+    const replayBtn = document.getElementById('replayBtn');
+
+    replayBtn.addEventListener('click', () => {
+        document.body.classList.add('replay-reset');
+        void document.body.offsetHeight;
+        document.body.classList.remove('replay-reset');
+        startTyping();
+    });
+    </script>
+</body>
+</html>
