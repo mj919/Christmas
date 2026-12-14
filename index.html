@@ -20,6 +20,161 @@
             position: relative;
         }
 
+        /* ===================== 加载遮罩（信封） ===================== */
+        .loader {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #fff0f5 0%, #ffe4ec 55%, #ffd9e6 100%);
+            transition: opacity .7s ease, visibility .7s ease;
+        }
+        body:not(.loading) .loader {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        /* ---------- 信封 ---------- */
+        .envelope {
+            position: relative;
+            width: min(300px, 80vw);
+            aspect-ratio: 300 / 205;
+            perspective: 1000px;
+            filter: drop-shadow(0 16px 34px rgba(214, 108, 156, 0.32));
+            transition: transform .7s cubic-bezier(.4, .2, .2, 1);
+        }
+        .envelope.open {
+            transform: translateY(-8px);
+        }
+
+        .env-back {
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            background: linear-gradient(160deg, #ffc9e0 0%, #ff9ecb 100%);
+            box-shadow: inset 0 -8px 20px rgba(200, 80, 140, 0.18);
+            z-index: 1;
+        }
+
+        .env-letter {
+            position: absolute;
+            left: 11%;
+            top: 9%;
+            width: 78%;
+            height: 82%;
+            border-radius: 8px;
+            background: linear-gradient(180deg, #ffffff 0%, #fff3f9 100%);
+            box-shadow: 0 4px 12px rgba(200, 100, 150, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            z-index: 2;
+            transform: translateY(0);
+            transition: transform .7s cubic-bezier(.4, .2, .2, 1) .15s;
+        }
+        .envelope.open .env-letter {
+            transform: translateY(-16%);
+        }
+
+        .env-front {
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            background: linear-gradient(160deg, #ffb8d6 0%, #ff8fc0 100%);
+            clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%);
+            box-shadow: inset 0 4px 12px rgba(255, 255, 255, 0.35);
+            z-index: 3;
+        }
+
+        .env-flap {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 50%;
+            border-radius: 12px 12px 0 0;
+            background: linear-gradient(160deg, #ffd0e4 0%, #ffa8d2 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transform: rotateX(0deg);
+            transition: transform .7s cubic-bezier(.4, .2, .2, 1);
+            z-index: 4;
+        }
+        .envelope.open .env-flap {
+            transform: rotateX(-175deg);
+        }
+
+        /* ---------- 进度条 / 文字 / 按钮 ---------- */
+        .loader-text {
+            color: #c2568c;
+            font-size: 15px;
+            letter-spacing: 2px;
+            min-height: 20px;
+        }
+        .loader-bar {
+            width: 200px;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 111, 176, 0.18);
+            overflow: hidden;
+        }
+        .loader-bar > span {
+            display: block;
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ffa8d2, #ff6fb0);
+            transition: width .35s ease;
+        }
+        .open-btn {
+            padding: 10px 26px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #ffa8d2 0%, #ff6fb0 100%);
+            color: #fff;
+            font-family: inherit;
+            font-size: 15px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(255, 111, 176, 0.42);
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            transition: opacity .45s ease, transform .45s ease, box-shadow .22s ease;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .open-btn.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .open-btn.show:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 10px 26px rgba(255, 111, 176, 0.55);
+        }
+        .open-btn.show:active {
+            transform: scale(0.96);
+        }
+
+        /* 加载期间：冻结页面动画（信封动画是 transition，不受影响） */
+        body.loading .christmas-tree *,
+        body.loading .photo-frame,
+        body.loading .letter-container {
+            animation-play-state: paused !important;
+        }
+
         /* ===================== 圣诞树 ===================== */
         .christmas-tree {
             position: relative;
@@ -259,10 +414,28 @@
                 font-size: 12px;
                 letter-spacing: 0;
             }
+            .loader-text { font-size: 13px; }
+            .loader-bar { width: 170px; }
+            .open-btn { padding: 9px 22px; font-size: 13px; }
         }
     </style>
 </head>
-<body>
+<body class="loading">
+
+    <!-- ==================== 加载遮罩（信封） ==================== -->
+    <div class="loader" id="loader">
+        <div class="loader-inner">
+            <div class="envelope" id="envelope">
+                <div class="env-back"></div>
+                <div class="env-letter"><span>💌</span></div>
+                <div class="env-front"></div>
+                <div class="env-flap"></div>
+            </div>
+            <div class="loader-text" id="loaderText">正在装点圣诞树…</div>
+            <div class="loader-bar"><span id="loaderBar"></span></div>
+            <button class="open-btn" id="openBtn">打开信封</button>
+        </div>
+    </div>
 
     <!-- ==================== 圣诞树 ==================== -->
     <div class="christmas-tree">
@@ -352,13 +525,13 @@
 
     <!-- ==================== 右上角按钮组 ==================== -->
     <div class="controls">
-        <button class="ctrl-btn" id="bgmPlayBtn" title="背景音乐 播放 / 暂停">⏸</button>
+        <button class="ctrl-btn" id="bgmPlayBtn" title="背景音乐 播放 / 暂停">▶</button>
         <button class="ctrl-btn" id="replayBtn" title="重播动画">⟳ 重播</button>
     </div>
 
     <script>
     /* =========================================================
-       一、圣诞树程序化生成
+       一、圣诞树程序化生成（立即执行，动画被 loading 暂停）
        ========================================================= */
     (function buildTree() {
         const NS  = 'http://www.w3.org/2000/svg';
@@ -580,21 +753,20 @@
     const bgmAudio   = document.getElementById('bgmAudio');
     const bgmPlayBtn = document.getElementById('bgmPlayBtn');
 
-    let bgmReady         = false; // 音频是否可播放
-    let bgmError         = false; // 加载失败标记
-    let autoTried        = false; // 是否已经做过首次自动播放尝试
-    let pendingAutoPlay  = false; // 首次自动播放失败，等待打字机时再试
+    let bgmReady        = false; // 音频是否可播放
+    let bgmError        = false; // 加载失败标记
+    let autoTried       = false; // 是否已经做过首次自动播放尝试
+    let pendingAutoPlay = false; // 首次自动播放失败，等待打字机时再试
+    let pageReady       = false; // 页面是否已经显示（loading 已移除）
 
-    // 音乐就绪
     bgmAudio.addEventListener('canplay', () => {
         bgmReady = true;
-        if (!autoTried) {
+        if (pageReady && !autoTried) {
             autoTried = true;
             tryAutoPlay();
         }
     });
 
-    // 加载失败（文件不存在 / 路径错误）
     bgmAudio.addEventListener('error', () => {
         bgmError = true;
         pendingAutoPlay = false;
@@ -603,7 +775,6 @@
         bgmPlayBtn.title = '未找到音频文件，请检查相对路径';
     });
 
-    // 首次自动播放尝试
     function tryAutoPlay() {
         if (!bgmReady || bgmError) return;
 
@@ -613,7 +784,6 @@
                 bgmPlayBtn.textContent = '⏸';
                 pendingAutoPlay = false;
             }).catch(() => {
-                // 被浏览器拦截：先记下来，等打字机开始敲字时再试
                 bgmPlayBtn.textContent = '▶';
                 pendingAutoPlay = true;
             });
@@ -623,7 +793,6 @@
         }
     }
 
-    // 打字机第一次敲字时，如果首次自动播放失败，则再尝试一次
     function attemptPendingAutoPlay() {
         if (!pendingAutoPlay || !bgmReady || bgmError) return;
         if (!bgmAudio.paused) {
@@ -637,13 +806,11 @@
                 bgmPlayBtn.textContent = '⏸';
                 pendingAutoPlay = false;
             }).catch(() => {
-                // 仍然被拦截：保持 ▶，用户手动点按钮即可
                 bgmPlayBtn.textContent = '▶';
             });
         }
     }
 
-    // 播放 / 暂停
     bgmPlayBtn.addEventListener('click', () => {
         if (bgmError) return;
 
@@ -666,7 +833,6 @@
         }
     });
 
-    // 播放状态同步（系统媒体控制等）
     bgmAudio.addEventListener('play', () => {
         if (!bgmError) {
             bgmPlayBtn.textContent = '⏸';
@@ -698,7 +864,6 @@
     let typingTimer = null;
 
     function typeWriter() {
-        // 第一次敲字时，尝试恢复被拦截的 BGM
         if (index === 0) {
             attemptPendingAutoPlay();
         }
@@ -717,11 +882,114 @@
         typingTimer = setTimeout(typeWriter, 4300); // 等树和照片都就位后开始
     }
 
-    startTyping();
+
+    /* =========================================================
+       四、等待所有资源加载完成
+       ========================================================= */
+    function loadAllAssets() {
+        return new Promise(resolveAll => {
+            const jobs = [];
+            const bar  = document.getElementById('loaderBar');
+
+            // 图片
+            document.querySelectorAll('img').forEach(img => {
+                const src = img.getAttribute('src');
+                if (!src || img.complete) return;
+
+                jobs.push(done => {
+                    const finish = () => {
+                        img.removeEventListener('load', finish);
+                        img.removeEventListener('error', finish);
+                        done();
+                    };
+                    img.addEventListener('load', finish);
+                    img.addEventListener('error', finish);
+                });
+            });
+
+            // 音频
+            if (!bgmError && bgmAudio.readyState < 3) {
+                jobs.push(done => {
+                    const finish = () => {
+                        bgmAudio.removeEventListener('canplay', finish);
+                        bgmAudio.removeEventListener('canplaythrough', finish);
+                        bgmAudio.removeEventListener('error', finish);
+                        done();
+                    };
+                    bgmAudio.addEventListener('canplay', finish);
+                    bgmAudio.addEventListener('canplaythrough', finish);
+                    bgmAudio.addEventListener('error', finish);
+                });
+            }
+
+            const total = jobs.length;
+            if (total === 0) {
+                resolveAll();
+                return;
+            }
+
+            let doneCount = 0;
+            jobs.forEach(job => {
+                job(() => {
+                    doneCount++;
+                    if (bar) bar.style.width = (doneCount / total * 100) + '%';
+                    if (doneCount === total) {
+                        setTimeout(resolveAll, 260);
+                    }
+                });
+            });
+
+            // 兜底超时：最多等 12 秒
+            setTimeout(resolveAll, 12000);
+        });
+    }
+
+    /* =========================================================
+       五、信封交互：素材就绪 → 显示按钮 → 点击打开 → 进入页面
+       ========================================================= */
+    const envelope  = document.getElementById('envelope');
+    const loaderText = document.getElementById('loaderText');
+    const loaderBar  = document.getElementById('loaderBar');
+    const openBtn    = document.getElementById('openBtn');
+
+    let opened = false;
+
+    loadAllAssets().then(() => {
+        // 进度条走满
+        if (loaderBar) loaderBar.style.width = '100%';
+        loaderText.textContent = '素材已就绪';
+        // 显示「打开信封」按钮
+        openBtn.classList.add('show');
+    });
+
+    openBtn.addEventListener('click', () => {
+        if (opened) return;
+        opened = true;
+
+        // 按钮与文字淡出，信封开始打开
+        openBtn.classList.remove('show');
+        loaderText.textContent = '';
+        envelope.classList.add('open');
+
+        // 等信封盖翻开、信纸升起后，再解除 loading
+        setTimeout(() => {
+            pageReady = true;
+            document.body.classList.remove('loading');
+
+            // 首次自动播放 BGM（若可用且还没试过）
+            if (bgmReady && !bgmError && !autoTried) {
+                autoTried = true;
+                tryAutoPlay();
+            }
+
+            // 开始打字机
+            startTyping();
+        }, 800);
+    });
 
 
     /* =========================================================
-       四、重播
+       六、重播
        ========================================================= */
     const replayBtn = document.getElementById('replayBtn');
 
@@ -732,7 +1000,6 @@
 
         startTyping();
 
-        // 重播时 BGM 从头播放（若可用）
         if (bgmReady && !bgmError) {
             bgmAudio.currentTime = 0;
             pendingAutoPlay = false;
@@ -742,7 +1009,7 @@
                     bgmPlayBtn.textContent = '⏸';
                 }).catch(() => {
                     bgmPlayBtn.textContent = '▶';
-                    pendingAutoPlay = true; // 若失败，打字机第一次敲字时再试
+                    pendingAutoPlay = true;
                 });
             } else {
                 bgmPlayBtn.textContent = '⏸';
